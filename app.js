@@ -5,7 +5,8 @@ const audioEngine = new AudioEngine();
 
 const state = {
   template: TEMPLATES[0],
-  photos: [], // Array of { id, url, img }
+  photos: [], // Array of { id, url, img, isDemo }
+  usingDemo: true,
   isPlaying: false,
   isRecording: false,
   currentTime: 0,
@@ -13,6 +14,40 @@ const state = {
   rafId: null,
   lastBlobUrl: null
 };
+
+// 30 curated aesthetic Unsplash photos (CORS-friendly)
+const UNSPLASH_DEMO_URLS = [
+  'https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1519501025264-65ba15a82390?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1514525253161-7a46d19cd819?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1501785888041-af3ef285b470?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1523906834658-6e24ef2386f9?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1533174072545-7a4b6ad7a6c3?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1493246507139-91e8fad9978e?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1517760444937-f6397edcbbcd?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1530789253388-582c481c54b0?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1488646953014-85cb44e25828?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1516483638261-f4dbaf036963?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1513151233558-d860c5398176?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1527631746610-bca00a040d60?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1507608616759-54f48f0af0ee?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1519681393784-d120267933ba?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1502602898657-3e91760cbb34?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1496442226666-8d4d0e62e6e9?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1504150558240-0b4fd8946624?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1500835556837-99ac94a94552?auto=format&fit=crop&w=720&q=80',
+  'https://images.unsplash.com/photo-1467810563316-b5476525c0f9?auto=format&fit=crop&w=720&q=80'
+];
 
 // DOM elements
 const templateGrid = document.getElementById('templateGrid');
@@ -77,15 +112,20 @@ function renderTemplatesUI() {
       <div class="tpl-name">${tpl.name}</div>
       <div class="tpl-desc">${tpl.desc}</div>
     `;
-    btn.addEventListener('click', () => {
+    btn.addEventListener('click', async () => {
       if (state.isRecording) return;
       stopPlayback();
       state.template = tpl;
       state.currentTime = 0;
       renderTemplatesUI();
-      updateSlotUI();
+      if (state.usingDemo) {
+        await fillDemoPhotos(true);
+      } else {
+        updateSlotUI();
+        drawCurrentFrame();
+      }
       updateTimeUI();
-      drawCurrentFrame();
+      startPlayback();
     });
     templateGrid.appendChild(btn);
   }
@@ -138,6 +178,10 @@ function loadImageFile(file) {
 async function addFiles(fileList) {
   const files = Array.from(fileList).filter((f) => f.type.startsWith('image/'));
   if (!files.length) return;
+  if (state.usingDemo) {
+    state.photos = [];
+    state.usingDemo = false;
+  }
   const loaded = await Promise.all(files.map(loadImageFile));
   state.photos.push(...loaded);
   renderPhotoStrip();
@@ -145,8 +189,8 @@ async function addFiles(fileList) {
   drawCurrentFrame();
 }
 
-// Generate aesthetic demo photos on the fly so user can test any template in 1 click
-function createDemoPhoto(index) {
+// Fallback gradient photo if offline
+function createFallbackPhoto(index) {
   const palettes = [
     ['#ff5f6d', '#ffc371'],
     ['#36d1dc', '#5b86e5'],
@@ -169,12 +213,6 @@ function createDemoPhoto(index) {
   octx.fillStyle = g;
   octx.fillRect(0, 0, 720, 1280);
 
-  // Decorative circles
-  octx.fillStyle = 'rgba(255,255,255,0.12)';
-  octx.beginPath();
-  octx.arc(160 + (index * 73) % 400, 300 + (index * 97) % 600, 220, 0, Math.PI * 2);
-  octx.fill();
-
   octx.fillStyle = '#ffffff';
   octx.textAlign = 'center';
   octx.font = '900 120px Inter, sans-serif';
@@ -185,24 +223,54 @@ function createDemoPhoto(index) {
   const dataUrl = off.toDataURL('image/jpeg', 0.85);
   return new Promise((resolve) => {
     const img = new Image();
-    img.onload = () => resolve({ id: crypto.randomUUID(), url: dataUrl, img });
+    img.onload = () => resolve({ id: crypto.randomUUID(), url: dataUrl, img, isDemo: true });
     img.src = dataUrl;
   });
 }
 
-async function fillDemoPhotos() {
-  const needed = state.template.slots;
-  const toCreate = Math.max(0, needed - state.photos.length);
-  const count = toCreate > 0 ? toCreate : needed;
-  if (toCreate === 0) state.photos = [];
-  const startIdx = state.photos.length;
-  const demos = await Promise.all(
-    Array.from({ length: count }, (_, i) => createDemoPhoto(startIdx + i))
-  );
-  state.photos.push(...demos);
-  renderPhotoStrip();
-  updateSlotUI();
-  drawCurrentFrame();
+// Load real Unsplash photo with CORS support for canvas recording
+const demoCache = new Map();
+function createDemoPhoto(index) {
+  const url = UNSPLASH_DEMO_URLS[index % UNSPLASH_DEMO_URLS.length];
+  if (demoCache.has(url)) {
+    return Promise.resolve({ id: crypto.randomUUID(), url, img: demoCache.get(url), isDemo: true });
+  }
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = 'anonymous';
+    img.onload = () => {
+      demoCache.set(url, img);
+      resolve({ id: crypto.randomUUID(), url, img, isDemo: true });
+    };
+    img.onerror = () => {
+      createFallbackPhoto(index).then(resolve);
+    };
+    img.src = url;
+  });
+}
+
+async function fillDemoPhotos(replaceAll = true) {
+  btnFillDemo.disabled = true;
+  btnFillDemo.textContent = '⏳ Memuat Unsplash...';
+  try {
+    const needed = state.template.slots;
+    if (replaceAll) {
+      state.photos = [];
+    }
+    state.usingDemo = true;
+    const startIdx = state.photos.length;
+    const count = Math.max(1, needed - startIdx);
+    const demos = await Promise.all(
+      Array.from({ length: count }, (_, i) => createDemoPhoto(startIdx + i))
+    );
+    state.photos.push(...demos);
+    renderPhotoStrip();
+    updateSlotUI();
+    drawCurrentFrame();
+  } finally {
+    btnFillDemo.disabled = false;
+    btnFillDemo.textContent = '✨ Isi Foto Demo';
+  }
 }
 
 function drawCurrentFrame() {
