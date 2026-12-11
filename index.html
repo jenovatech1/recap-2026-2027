@@ -2,138 +2,114 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Recap 2026 → 2027 | Generator Video Template Viral Gratis</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Recap 2026 → 2027</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Inter:wght@400;500;600;700;800;900&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <header class="topbar">
-    <div class="brand">
-      <span class="badge-live">2026 → 2027</span>
-      <h1>RecapVideo</h1>
-    </div>
-    <p class="tagline">100% Gratis • Render Langsung di Browser • Tanpa Watermark</p>
-  </header>
+  <div class="app">
+    <!-- SCREEN 1: PILIH TEMPLATE + PREVIEW -->
+    <section id="screenTemplate" class="screen active">
+      <header class="app-header">
+        <h1>Recap 2026</h1>
+        <span class="pill-free">Gratis</span>
+      </header>
 
-  <main class="layout">
-    <!-- Left Column: Controls -->
-    <section class="panel controls-panel">
-      <!-- Step 1: Template -->
-      <div class="step-block">
-        <div class="step-header">
-          <span class="step-num">1</span>
-          <h2>Pilih Template Viral</h2>
+      <div id="templateList" class="template-pills" role="tablist"></div>
+
+      <div class="preview-stage">
+        <div class="phone-canvas-wrap" id="stageTapArea">
+          <canvas id="previewCanvas" width="720" height="1280"></canvas>
+          <div id="playOverlay" class="play-overlay" hidden>▶</div>
+          <button type="button" id="btnMuteToggle" class="mute-btn" title="Suara">🔊</button>
+          <div class="mini-progress"><div id="miniProgressFill" class="mini-progress-fill"></div></div>
         </div>
-        <div id="templateGrid" class="template-grid"></div>
       </div>
 
-      <!-- Step 2: Photos -->
-      <div class="step-block">
-        <div class="step-header">
-          <span class="step-num">2</span>
-          <h2>Upload Foto <span id="slotCounter" class="slot-counter">0 / 5</span></h2>
-        </div>
-
-        <div id="dropzone" class="dropzone">
-          <input type="file" id="photoInput" accept="image/*" multiple hidden />
-          <div class="dropzone-icon">📸</div>
-          <p class="dropzone-title">Klik atau tarik foto ke sini</p>
-          <p class="dropzone-sub" id="dropzoneHint">Pilih hingga 5 foto (bisa pilih banyak sekaligus)</p>
-          <div class="dropzone-actions">
-            <button type="button" id="btnPickPhotos" class="btn btn-primary">Pilih Foto</button>
-            <button type="button" id="btnFillDemo" class="btn btn-ghost">✨ Isi Foto Demo</button>
-            <button type="button" id="btnClearPhotos" class="btn btn-ghost btn-danger-text" hidden>Hapus Semua</button>
-          </div>
-        </div>
-
-        <div id="photoStrip" class="photo-strip"></div>
-      </div>
-
-      <!-- Step 3: Customize Text & Audio -->
-      <div class="step-block">
-        <div class="step-header">
-          <span class="step-num">3</span>
-          <h2>Kustomisasi Teks & Musik</h2>
-        </div>
-
-        <div class="form-grid">
-          <label class="field">
-            <span>Teks Intro</span>
-            <input type="text" id="introText" value="Goodbye 2026" maxlength="28" />
-          </label>
-          <label class="field">
-            <span>Teks Outro</span>
-            <input type="text" id="outroText" value="Welcome 2027 ✨" maxlength="28" />
-          </label>
-          <label class="field">
-            <span>Subjudul / Nama</span>
-            <input type="text" id="subText" value="My 2026 Memories" maxlength="32" />
-          </label>
-          <label class="field">
-            <span>Resolusi Video</span>
-            <select id="resolutionSelect">
-              <option value="720">HD 720×1280 (Cepat)</option>
-              <option value="1080">Full HD 1080×1920</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="audio-row">
-          <label class="toggle-audio">
-            <input type="checkbox" id="useAudioToggle" checked />
-            <span>Sertakan Musik Beat</span>
-          </label>
-          <div class="audio-upload">
-            <input type="file" id="audioInput" accept="audio/*" hidden />
-            <button type="button" id="btnPickAudio" class="btn btn-ghost btn-sm">🎵 Ganti Lagu (MP3)</button>
-            <span id="audioName" class="audio-name">Beat Bawaan Template</span>
-          </div>
-        </div>
+      <div class="bottom-bar">
+        <button type="button" id="btnUseTemplate" class="btn-main">
+          Pakai Template Ini
+        </button>
       </div>
     </section>
 
-    <!-- Right Column: Preview & Export -->
-    <section class="panel preview-panel">
-      <div class="phone-frame">
-        <canvas id="previewCanvas" width="720" height="1280"></canvas>
-        <div id="recordingBadge" class="recording-badge" hidden>
-          <span class="dot"></span> MERENDER VIDEO...
+    <!-- SCREEN 2: UPLOAD FOTO -->
+    <section id="screenUpload" class="screen">
+      <header class="step-topbar">
+        <button type="button" id="btnBackToTemplate" class="btn-back">← Kembali</button>
+        <div class="step-meta">
+          <span id="chosenTplName" class="step-title">365/365 Final Cut</span>
+          <span id="slotBadge" class="slot-badge">0 / 30 foto</span>
         </div>
+      </header>
+
+      <div class="upload-body">
+        <input type="file" id="photoInput" accept="image/*" multiple hidden />
+        <button type="button" id="btnPickPhotos" class="upload-box">
+          <span class="upload-plus">+</span>
+          <span class="upload-label">Pilih Foto dari Galeri</span>
+          <span id="uploadSub" class="upload-sub">Pilih hingga 30 foto sekaligus</span>
+        </button>
+
+        <div id="photoGrid" class="photo-grid"></div>
+
+        <details class="extra-options">
+          <summary>Opsi tambahan (teks / lagu)</summary>
+          <div class="extra-fields">
+            <label>
+              <span>Nama / Subjudul</span>
+              <input type="text" id="subText" value="My 2026 Story" maxlength="30" />
+            </label>
+            <label>
+              <span>Teks Outro</span>
+              <input type="text" id="outroText" value="Welcome 2027" maxlength="28" />
+            </label>
+            <div class="custom-audio-row">
+              <input type="file" id="audioInput" accept="audio/*" hidden />
+              <button type="button" id="btnPickAudio" class="btn-subtle">🎵 Ganti Lagu</button>
+              <span id="audioLabel" class="audio-label">Sound 2026 Viral</span>
+            </div>
+          </div>
+        </details>
       </div>
 
-      <div class="timeline-wrap">
-        <input type="range" id="timelineSlider" min="0" max="1000" value="0" />
-        <div class="time-labels">
-          <span id="currentTimeLabel">0.0s</span>
-          <span id="totalTimeLabel">0.0s</span>
-        </div>
-      </div>
-
-      <div class="preview-actions">
-        <button type="button" id="btnPlayPause" class="btn btn-secondary">▶ Putar Preview</button>
-        <button type="button" id="btnGenerate" class="btn btn-accent">⚡ Generate & Download Video</button>
-      </div>
-
-      <div id="exportProgressWrap" class="progress-wrap" hidden>
-        <div class="progress-bar">
-          <div id="exportProgressBar" class="progress-fill"></div>
-        </div>
-        <p id="exportStatusText" class="progress-text">Menyiapkan render...</p>
-      </div>
-
-      <div id="downloadCard" class="download-card" hidden>
-        <p>✅ Video selesai dirender!</p>
-        <a id="downloadLink" class="btn btn-accent" download="recap-2026-2027.mp4">⬇ Download Video</a>
+      <div class="bottom-bar">
+        <button type="button" id="btnStartGenerate" class="btn-main" disabled>
+          Generate Video
+        </button>
       </div>
     </section>
-  </main>
 
-  <footer class="footer">
-    <p>Privasi aman: foto tidak pernah diunggah ke server. Semua proses berjalan 100% di perangkat kamu.</p>
-  </footer>
+    <!-- SCREEN 3: GENERATE & DOWNLOAD -->
+    <section id="screenResult" class="screen">
+      <header class="step-topbar">
+        <button type="button" id="btnBackToUpload" class="btn-back">← Edit Foto</button>
+        <span class="step-title" id="resultTitle">Membuat Video...</span>
+      </header>
+
+      <div class="result-body">
+        <div class="phone-canvas-wrap result-wrap">
+          <canvas id="exportCanvas" width="720" height="1280"></canvas>
+          <video id="resultVideo" playsinline controls loop hidden></video>
+        </div>
+
+        <div id="renderStatus" class="render-status">
+          <div class="progress-track">
+            <div id="renderProgressFill" class="progress-fill"></div>
+          </div>
+          <p id="renderStatusText">Menyiapkan render... 0%</p>
+        </div>
+      </div>
+
+      <div class="bottom-bar result-actions" id="resultActions" hidden>
+        <a id="btnDownload" class="btn-main" download="recap-2026-2027.mp4">⬇ Download Video</a>
+        <button type="button" id="btnCreateAgain" class="btn-secondary-full">Ganti Template</button>
+      </div>
+    </section>
+  </div>
 
   <script type="module" src="app.js"></script>
 </body>

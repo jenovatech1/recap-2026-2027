@@ -1,55 +1,35 @@
-// Viral CapCut / TikTok 2026 -> 2027 Templates
+// Viral 2026 -> 2027 Video Templates
 
 export const TEMPLATES = [
   {
     id: 'final-cut-2027',
-    name: '365/365 The Final Cut',
-    tag: 'Trending #1',
+    name: '365 Final Cut',
     slots: 30,
-    totalDur: 24.0,
-    bpm: 124,
-    musicStyle: 'cinematic',
-    desc: 'Counter 1/365→365/365, animasi odometer 2026→2027, strobe flash B&W, lalu 30 foto + rolling movie end credits.'
+    totalDur: 24.0
   },
   {
     id: 'polaroid-12',
-    name: '12 Bulan Photo Dump',
-    tag: 'Aesthetic',
+    name: '12 Bulan Dump',
     slots: 12,
-    totalDur: 14.5,
-    bpm: 105,
-    musicStyle: 'lofi',
-    desc: 'Tumpukan Polaroid Jan–Des 2026 jatuh bergantian di atas latar blur lembut dengan caption elegan.'
+    totalDur: 14.5
   },
   {
     id: 'flash-strobe-15',
-    name: 'Kinetic Strobe 2026→2027',
-    tag: 'Beat Drop',
+    name: 'Strobe 2026',
     slots: 15,
-    totalDur: 13.5,
-    bpm: 132,
-    musicStyle: 'edm',
-    desc: 'Intro kinetic teks cepat B&W (THANK YOU / FOR / 2026) → 15 foto zoom punch & slide beat-drop.'
+    totalDur: 13.5
   },
   {
     id: 'film-strip-10',
-    name: '35mm Kodak Film Strip',
-    tag: 'Film Look',
+    name: '35mm Film',
     slots: 10,
-    totalDur: 15.0,
-    bpm: 98,
-    musicStyle: 'lofi',
-    desc: 'Gulungan film 35mm bergerak vertikal dengan lubang sprocket, date stamp \'26 12 31, dan tone hangat.'
+    totalDur: 15.0
   },
   {
     id: 'editorial-8',
-    name: 'Editorial Magazine Recap',
-    tag: 'Vogue Style',
+    name: 'Magazine',
     slots: 8,
-    totalDur: 14.0,
-    bpm: 112,
-    musicStyle: 'synth',
-    desc: 'Gaya majalah editorial: split-frame bersih, tipografi besar, chapter 01–08, dan transisi wipe modern.'
+    totalDur: 14.0
   }
 ];
 
@@ -78,9 +58,7 @@ function drawCoverImage(ctx, img, w, h, scale = 1, offsetX = 0, offsetY = 0) {
   const baseScale = Math.max(w / iw, h / ih) * scale;
   const dw = iw * baseScale;
   const dh = ih * baseScale;
-  const dx = (w - dw) / 2 + offsetX;
-  const dy = (h - dh) / 2 + offsetY;
-  ctx.drawImage(img, dx, dy, dw, dh);
+  ctx.drawImage(img, (w - dw) / 2 + offsetX, (h - dh) / 2 + offsetY, dw, dh);
 }
 
 function drawCoverInRect(ctx, img, rx, ry, rw, rh, scale = 1, ox = 0, oy = 0) {
@@ -120,22 +98,20 @@ function drawText(ctx, text, x, y, font, color = '#fff', align = 'center', shado
 }
 
 // =========================================================================
-// TEMPLATE 1: 365/365 THE FINAL CUT (Recreated from viral reference video)
+// TEMPLATE 1: 365 FINAL CUT (Fixed: counts cleanly 1 -> 365, then 2026 -> 2027)
 // =========================================================================
 function renderFinalCut(ctx, w, h, t, tpl, photos, opts) {
   const s = w / 720;
   const getPhoto = (i) => (photos.length ? photos[i % photos.length] : null);
   const bgImg = getPhoto(0);
 
-  // ACT 1: 0.0s -> 7.6s (Day counter + Odometer 2026 -> 2027)
+  // ACT 1: 0.0s -> 7.6s
   if (t < 7.6) {
-    // Dramatic crimson/sunset graded background
     if (bgImg) {
       ctx.save();
       drawCoverImage(ctx, bgImg, w, h, 1.08 + (t / 7.6) * 0.06);
-      // Warm crimson cinematic overlay
       ctx.globalCompositeOperation = 'multiply';
-      ctx.fillStyle = 'rgba(210, 42, 22, 0.85)';
+      ctx.fillStyle = 'rgba(205, 38, 20, 0.85)';
       ctx.fillRect(0, 0, w, h);
       ctx.restore();
     } else {
@@ -147,11 +123,10 @@ function renderFinalCut(ctx, w, h, t, tpl, photos, opts) {
       ctx.fillRect(0, 0, w, h);
     }
 
-    // Subtle dark gradient for legibility
     const topGrad = ctx.createLinearGradient(0, 0, 0, h);
     topGrad.addColorStop(0, 'rgba(0,0,0,0.45)');
-    topGrad.addColorStop(0.35, 'rgba(0,0,0,0.15)');
-    topGrad.addColorStop(1, 'rgba(0,0,0,0.65)');
+    topGrad.addColorStop(0.35, 'rgba(0,0,0,0.12)');
+    topGrad.addColorStop(1, 'rgba(0,0,0,0.68)');
     ctx.fillStyle = topGrad;
     ctx.fillRect(0, 0, w, h);
 
@@ -159,30 +134,24 @@ function renderFinalCut(ctx, w, h, t, tpl, photos, opts) {
     const numY = h * 0.30;
     const labelY = h * 0.225;
 
-    if (t < 2.6) {
-      // Phase 1A: Rapid ticking 1/365 -> 365/365 and 1 -> 2026
-      const p = clamp(t / 2.4, 0, 1);
-      const eased = easeOutCubic(p);
-      const day = Math.max(1, Math.min(365, Math.round(1 + eased * 364)));
-      const yearNum = Math.max(1, Math.min(2026, Math.round(1 + Math.pow(p, 1.35) * 2025)));
-
-      drawText(ctx, `${day}/365`, baseX, labelY, `600 ${26 * s}px Oswald, Inter, sans-serif`, 'rgba(255,255,255,0.92)', 'left', true);
-      drawText(ctx, String(yearNum), baseX, numY, `700 ${136 * s}px Oswald, "Bebas Neue", sans-serif`, '#ffffff', 'left', true);
+    if (t < 2.2) {
+      // Phase 1A: Counts cleanly 1 -> 365 (both small and big counter!)
+      const p = easeOutCubic(t / 2.0);
+      const day = Math.max(1, Math.min(365, Math.round(1 + p * 364)));
+      drawText(ctx, `DAY ${day}/365`, baseX, labelY, `600 ${26 * s}px Oswald, Inter, sans-serif`, 'rgba(255,255,255,0.92)', 'left', true);
+      drawText(ctx, String(day), baseX, numY, `700 ${140 * s}px Oswald, sans-serif`, '#ffffff', 'left', true);
     } else if (t < 3.5) {
-      // Phase 1B: Hold 365/365 GOODBYE + 2026
-      const p = clamp((t - 2.6) / 0.5, 0, 1);
-      const byeAlpha = easeOutCubic(p);
-      drawText(ctx, '365/365', baseX, labelY, `600 ${26 * s}px Oswald, sans-serif`, 'rgba(255,255,255,0.9)', 'left', true);
+      // Phase 1B: Transition from 365 -> 2026 GOODBYE
+      const p = clamp((t - 2.2) / 0.45, 0, 1);
+      drawText(ctx, '365/365  GOODBYE', baseX, labelY, `600 ${26 * s}px Oswald, sans-serif`, 'rgba(255,255,255,0.95)', 'left', true);
       ctx.save();
-      ctx.globalAlpha = byeAlpha;
-      drawText(ctx, 'GOODBYE', baseX + 105 * s, labelY, `600 ${26 * s}px Oswald, sans-serif`, '#ffffff', 'left', true);
+      ctx.globalAlpha = easeOutCubic(p);
+      drawText(ctx, '2026', baseX, numY, `700 ${140 * s}px Oswald, sans-serif`, '#ffffff', 'left', true);
       ctx.restore();
-      drawText(ctx, '2026', baseX, numY, `700 ${136 * s}px Oswald, sans-serif`, '#ffffff', 'left', true);
     } else if (t < 5.0) {
       // Phase 1C: Odometer digit roll 6 -> 7, GOODBYE -> WELCOME
       const p = easeInOutCubic((t - 3.5) / 1.15);
 
-      // Top label crossfade/slide
       ctx.save();
       ctx.beginPath();
       ctx.rect(0, labelY - 24 * s, w, 48 * s);
@@ -193,13 +162,12 @@ function renderFinalCut(ctx, w, h, t, tpl, photos, opts) {
       drawText(ctx, 'W E L C O M E', baseX, labelY + (1 - p) * 36 * s, `600 ${26 * s}px Oswald, sans-serif`, '#ffffff', 'left', true);
       ctx.restore();
 
-      // Static "202" + rolling "6" -> "7"
-      const fontBig = `700 ${136 * s}px Oswald, sans-serif`;
+      const fontBig = `700 ${140 * s}px Oswald, sans-serif`;
       ctx.font = fontBig;
       const prefixW = ctx.measureText('202').width;
       drawText(ctx, '202', baseX, numY, fontBig, '#ffffff', 'left', true);
 
-      const digitH = 148 * s;
+      const digitH = 152 * s;
       ctx.save();
       ctx.beginPath();
       ctx.rect(baseX + prefixW - 4 * s, numY - digitH * 0.55, 110 * s, digitH * 1.1);
@@ -208,7 +176,6 @@ function renderFinalCut(ctx, w, h, t, tpl, photos, opts) {
       drawText(ctx, '7', baseX + prefixW, numY + (1 - p) * digitH, fontBig, '#ffffff', 'left', true);
       ctx.restore();
 
-      // Sub-caption "A NEW BEGINNING" fading in
       if (p > 0.45) {
         ctx.save();
         ctx.globalAlpha = clamp((p - 0.45) / 0.55, 0, 1);
@@ -216,15 +183,14 @@ function renderFinalCut(ctx, w, h, t, tpl, photos, opts) {
         ctx.restore();
       }
     } else {
-      // Phase 1D: Dramatic hold on WELCOME 2027 / A NEW BEGINNING
       drawText(ctx, 'W E L C O M E', baseX, labelY, `600 ${26 * s}px Oswald, sans-serif`, 'rgba(255,255,255,0.92)', 'left', true);
-      drawText(ctx, '2027', baseX, numY, `700 ${136 * s}px Oswald, sans-serif`, '#ffffff', 'left', true);
+      drawText(ctx, '2027', baseX, numY, `700 ${140 * s}px Oswald, sans-serif`, '#ffffff', 'left', true);
       drawText(ctx, 'A NEW BEGINNING', baseX + 4 * s, numY + 86 * s, `600 ${22 * s}px Oswald, sans-serif`, 'rgba(255,255,255,0.9)', 'left', true);
     }
     return;
   }
 
-  // ACT 2: 7.6s -> 9.6s (High-impact Black & White Strobe Flash: 2 -> 20 -> 202 -> 2026)
+  // ACT 2: 7.6s -> 9.6s (B&W Strobe: 2 -> 20 -> 202 -> 2026)
   if (t < 9.6) {
     const localT = t - 7.6;
     const steps = [
@@ -233,17 +199,16 @@ function renderFinalCut(ctx, w, h, t, tpl, photos, opts) {
       { bg: '#050507', fg: '#ffffff', txt: '202' },
       { bg: '#ffffff', fg: '#050507', txt: '2026' }
     ];
-    const stepIdx = Math.min(3, Math.floor((localT / 2.0) * 4));
-    const cur = steps[stepIdx];
+    const cur = steps[Math.min(3, Math.floor((localT / 2.0) * 4))];
     ctx.fillStyle = cur.bg;
     ctx.fillRect(0, 0, w, h);
     drawText(ctx, cur.txt, w / 2, h / 2, `700 ${145 * s}px Oswald, sans-serif`, cur.fg, 'center', false);
     return;
   }
 
-  // ACT 3: 9.6s -> 24.0s (30 Crisp Photo Cuts + Right-Edge Dark Vignette + Scrolling Movie End Credits)
-  const montageDur = 13.4; // 9.6 -> 23.0
-  const fadeOutDur = 1.0;  // 23.0 -> 24.0
+  // ACT 3: 9.6s -> 24.0s (30 Crisp Photo Cuts + Scrolling Movie End Credits)
+  const montageDur = 13.4;
+  const fadeOutDur = 1.0;
   const relT = t - 9.6;
   const photoDur = montageDur / tpl.slots;
   const idx = Math.min(tpl.slots - 1, Math.floor(relT / photoDur));
@@ -251,24 +216,18 @@ function renderFinalCut(ctx, w, h, t, tpl, photos, opts) {
   const img = getPhoto(idx);
 
   if (img) {
-    const zoom = 1.03 + localP * 0.04;
-    drawCoverImage(ctx, img, w, h, zoom);
+    drawCoverImage(ctx, img, w, h, 1.03 + localP * 0.04);
   }
 
-  // Right-side cinematic dark gradient (for movie end-credits legibility, just like reference)
   const rightGrad = ctx.createLinearGradient(w * 0.38, 0, w, 0);
   rightGrad.addColorStop(0, 'rgba(0,0,0,0)');
   rightGrad.addColorStop(0.55, 'rgba(0,0,0,0.48)');
   rightGrad.addColorStop(1, 'rgba(0,0,0,0.92)');
   ctx.fillStyle = rightGrad;
   ctx.fillRect(0, 0, w, h);
-
-  // Subtle top/bottom vignette
   drawVignette(ctx, w, h, 0.35);
 
-  // Scrolling Cinema End Credits along the right edge
   const sub = (opts.subText || 'My 2026 Story').toUpperCase();
-  const intro = (opts.introText || 'GOODBYE 2026').toUpperCase();
   const outro = (opts.outroText || 'WELCOME 2027').toUpperCase();
   const credits = [
     { type: 'title', text: 'THE FINAL CUT' },
@@ -284,16 +243,8 @@ function renderFinalCut(ctx, w, h, t, tpl, photos, opts) {
     { type: 'name', text: 'EVERY LESSON' },
     { type: 'name', text: 'EVERY SMILE' },
     { type: 'space' },
-    { type: 'role', text: 'DIRECTED BY' },
-    { type: 'name', text: 'TIME & DESTINY' },
-    { type: 'space' },
-    { type: 'role', text: 'HIGHLIGHTS' },
-    { type: 'name', text: 'JANUARY — DECEMBER' },
-    { type: 'name', text: intro },
-    { type: 'space' },
     { type: 'role', text: 'SPECIAL THANKS' },
     { type: 'name', text: 'FAMILY & FRIENDS' },
-    { type: 'name', text: 'WHO STAYED IN 2026' },
     { type: 'space' },
     { type: 'role', text: 'NEXT CHAPTER' },
     { type: 'title', text: outro },
@@ -306,7 +257,6 @@ function renderFinalCut(ctx, w, h, t, tpl, photos, opts) {
   const startY = h * 0.96 - creditProgress * (totalCreditsH + h * 0.72);
   const creditX = w * 0.84;
 
-  ctx.save();
   credits.forEach((item, i) => {
     const y = startY + i * lineH;
     if (y < -40 || y > h + 40 || item.type === 'space') return;
@@ -318,9 +268,7 @@ function renderFinalCut(ctx, w, h, t, tpl, photos, opts) {
       drawText(ctx, item.text, creditX, y, `600 ${14 * s}px Inter, sans-serif`, 'rgba(255,255,255,0.92)', 'center', false);
     }
   });
-  ctx.restore();
 
-  // Clean fade to black at the end
   if (relT > montageDur) {
     const fadeP = clamp((relT - montageDur) / fadeOutDur, 0, 1);
     ctx.fillStyle = `rgba(0,0,0,${fadeP})`;
@@ -329,7 +277,7 @@ function renderFinalCut(ctx, w, h, t, tpl, photos, opts) {
 }
 
 // =========================================================================
-// TEMPLATE 2: 12 BULAN PHOTO DUMP (Polished Polaroid Stack)
+// TEMPLATE 2: 12 BULAN DUMP (Polaroid Stack)
 // =========================================================================
 function renderPolaroidDump(ctx, w, h, t, tpl, photos, opts) {
   const s = w / 720;
@@ -349,7 +297,7 @@ function renderPolaroidDump(ctx, w, h, t, tpl, photos, opts) {
       ctx.restore();
     }
     drawText(ctx, '2026', w / 2, h * 0.43, `italic 700 ${130 * s}px "Playfair Display", Georgia, serif`, '#fff', 'center', true);
-    drawText(ctx, opts.introText || 'Photo Dump', w / 2, h * 0.54, `600 ${34 * s}px Inter, sans-serif`, 'rgba(255,255,255,0.9)', 'center', true);
+    drawText(ctx, opts.subText || 'Photo Dump', w / 2, h * 0.54, `600 ${32 * s}px Inter, sans-serif`, 'rgba(255,255,255,0.9)', 'center', true);
     return;
   }
 
@@ -367,7 +315,7 @@ function renderPolaroidDump(ctx, w, h, t, tpl, photos, opts) {
     ctx.translate(w / 2, h / 2);
     ctx.scale(sc, sc);
     drawText(ctx, '2027', 0, -40 * s, `italic 700 ${140 * s}px "Playfair Display", Georgia, serif`, '#ffffff', 'center', true);
-    drawText(ctx, opts.outroText || 'New Chapter ✨', 0, 56 * s, `600 ${34 * s}px Inter, sans-serif`, '#f5d0a9', 'center', true);
+    drawText(ctx, opts.outroText || 'Welcome 2027', 0, 56 * s, `600 ${34 * s}px Inter, sans-serif`, '#f5d0a9', 'center', true);
     ctx.restore();
     return;
   }
@@ -377,7 +325,6 @@ function renderPolaroidDump(ctx, w, h, t, tpl, photos, opts) {
   const localP = clamp((relT - idx * photoDur) / photoDur, 0, 1);
   const curImg = getPhoto(idx);
 
-  // Blurred current background
   if (curImg) {
     ctx.save();
     ctx.filter = `blur(${Math.round(22 * s)}px) brightness(0.48)`;
@@ -405,7 +352,6 @@ function renderPolaroidDump(ctx, w, h, t, tpl, photos, opts) {
     ctx.fillRect(-cardW / 2, -cardH / 2, cardW, cardH);
     ctx.shadowBlur = 0;
 
-    // Masking tape at top
     ctx.fillStyle = 'rgba(235, 225, 200, 0.55)';
     ctx.fillRect(-55 * s, -cardH / 2 - 14 * s, 110 * s, 28 * s);
 
@@ -414,14 +360,13 @@ function renderPolaroidDump(ctx, w, h, t, tpl, photos, opts) {
     ctx.restore();
   };
 
-  // Draw up to 2 previous polaroids underneath for realistic stack depth
   if (idx >= 2) drawPolaroid(idx - 2, 1);
   if (idx >= 1) drawPolaroid(idx - 1, 1);
   drawPolaroid(idx, localP);
 }
 
 // =========================================================================
-// TEMPLATE 3: KINETIC STROBE 2026 -> 2027 (CapCut Beat Drop)
+// TEMPLATE 3: STROBE 2026
 // =========================================================================
 function renderKineticStrobe(ctx, w, h, t, tpl, photos, opts) {
   const s = w / 720;
@@ -461,7 +406,6 @@ function renderKineticStrobe(ctx, w, h, t, tpl, photos, opts) {
   const img = getPhoto(idx);
 
   if (img) {
-    // Hard beat-drop zoom punch + alternate slide
     const zoom = 1.32 - easeOutCubic(localP) * 0.26;
     const dir = idx % 2 === 0 ? 1 : -1;
     const slideX = (1 - easeOutCubic(Math.min(1, localP * 3))) * dir * 90 * s;
@@ -477,9 +421,9 @@ function renderKineticStrobe(ctx, w, h, t, tpl, photos, opts) {
 }
 
 // =========================================================================
-// TEMPLATE 4: 35MM KODAK FILM STRIP (Continuous vertical film roll)
+// TEMPLATE 4: 35MM FILM
 // =========================================================================
-function renderFilmStrip(ctx, w, h, t, tpl, photos, opts) {
+function renderFilmStrip(ctx, w, h, t, tpl, photos) {
   const s = w / 720;
   const getPhoto = (i) => (photos.length ? photos[i % photos.length] : null);
   const introDur = 1.8;
@@ -506,31 +450,22 @@ function renderFilmStrip(ctx, w, h, t, tpl, photos, opts) {
   const frameH = h * 0.56;
   const gap = 52 * s;
   const stepH = frameH + gap;
-  const totalScroll = (tpl.slots - 1) * stepH;
-  const scrollY = p * totalScroll;
-
+  const scrollY = p * (tpl.slots - 1) * stepH;
   const sideW = (w - frameW) / 2;
 
-  // Draw visible film frames
   for (let i = 0; i < tpl.slots; i++) {
     const fy = (h - frameH) / 2 + i * stepH - scrollY;
     if (fy + frameH < -60 || fy > h + 60) continue;
-
     const img = getPhoto(i);
     if (img) {
       drawCoverInRect(ctx, img, sideW, fy, frameW, frameH, 1.02);
-      // Warm film tint
       ctx.fillStyle = 'rgba(255, 180, 95, 0.12)';
       ctx.fillRect(sideW, fy, frameW, frameH);
     }
-
-    // Orange camera date stamp
     drawText(ctx, `'26  12  ${String(Math.min(31, 10 + i * 2)).padStart(2, '0')}`, sideW + frameW - 22 * s, fy + frameH - 26 * s, `700 ${24 * s}px monospace`, '#ff7b29', 'right', true);
-    // Frame number on sprocket border
     drawText(ctx, `${String(i + 1).padStart(2, '0')}A`, sideW / 2, fy + frameH / 2, `700 ${18 * s}px monospace`, '#d48d3b', 'center', false);
   }
 
-  // Scrolling 35mm sprocket holes on both edges
   const holePitch = 64 * s;
   const holeOffset = scrollY % holePitch;
   ctx.fillStyle = '#1f1b17';
@@ -543,7 +478,7 @@ function renderFilmStrip(ctx, w, h, t, tpl, photos, opts) {
 }
 
 // =========================================================================
-// TEMPLATE 5: EDITORIAL MAGAZINE RECAP (Vogue / Apple Style)
+// TEMPLATE 5: MAGAZINE
 // =========================================================================
 function renderEditorial(ctx, w, h, t, tpl, photos, opts) {
   const s = w / 720;
@@ -579,45 +514,28 @@ function renderEditorial(ctx, w, h, t, tpl, photos, opts) {
   ctx.fillStyle = '#f6f4ef';
   ctx.fillRect(0, 0, w, h);
 
-  // Magazine header
   drawText(ctx, '2026 ARCHIVE', 48 * s, 72 * s, `700 ${22 * s}px Inter, sans-serif`, '#111', 'left', false);
   drawText(ctx, `0${idx + 1} / 0${tpl.slots}`, w - 48 * s, 72 * s, `700 ${22 * s}px Inter, sans-serif`, '#111', 'right', false);
 
-  // Horizontal reveal wipe on editorial frame
   const reveal = easeOutCubic(Math.min(1, localP * 2.4));
-  const boxX = 48 * s;
-  const boxY = 128 * s;
-  const boxW = w - 96 * s;
-  const boxH = h - 320 * s;
-
   if (img) {
-    drawCoverInRect(ctx, img, boxX, boxY, boxW * reveal, boxH, 1.04 + localP * 0.05);
+    drawCoverInRect(ctx, img, 48 * s, 128 * s, (w - 96 * s) * reveal, h - 320 * s, 1.04 + localP * 0.05);
   }
 
-  // Editorial bottom caption
   drawText(ctx, `Chapter ${String(idx + 1).padStart(2, '0')}`, 48 * s, h - 125 * s, `italic 700 ${54 * s}px "Playfair Display", Georgia, serif`, '#111', 'left', false);
   drawText(ctx, '2026 → 2027', w - 48 * s, h - 118 * s, `600 ${22 * s}px Inter, sans-serif`, '#555', 'right', false);
 }
 
-// =========================================================================
-// MAIN DISPATCHER
-// =========================================================================
 export function renderFrame(ctx, w, h, t, tpl, photos, opts) {
   ctx.save();
   ctx.fillStyle = '#07070b';
   ctx.fillRect(0, 0, w, h);
 
-  if (tpl.id === 'final-cut-2027') {
-    renderFinalCut(ctx, w, h, t, tpl, photos, opts);
-  } else if (tpl.id === 'polaroid-12') {
-    renderPolaroidDump(ctx, w, h, t, tpl, photos, opts);
-  } else if (tpl.id === 'flash-strobe-15') {
-    renderKineticStrobe(ctx, w, h, t, tpl, photos, opts);
-  } else if (tpl.id === 'film-strip-10') {
-    renderFilmStrip(ctx, w, h, t, tpl, photos, opts);
-  } else if (tpl.id === 'editorial-8') {
-    renderEditorial(ctx, w, h, t, tpl, photos, opts);
-  }
+  if (tpl.id === 'final-cut-2027') renderFinalCut(ctx, w, h, t, tpl, photos, opts);
+  else if (tpl.id === 'polaroid-12') renderPolaroidDump(ctx, w, h, t, tpl, photos, opts);
+  else if (tpl.id === 'flash-strobe-15') renderKineticStrobe(ctx, w, h, t, tpl, photos, opts);
+  else if (tpl.id === 'film-strip-10') renderFilmStrip(ctx, w, h, t, tpl, photos, opts);
+  else if (tpl.id === 'editorial-8') renderEditorial(ctx, w, h, t, tpl, photos, opts);
 
   ctx.restore();
 }
