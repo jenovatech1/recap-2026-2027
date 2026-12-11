@@ -499,4 +499,5 @@ renderTemplatesUI();
 updateSlotUI();
 updateResolution();
 updateTimeUI();
-fillDemoPhotos();
+fillDemoPhotos(true);
+document.fonts?.ready.then(drawCurrentFrame);
