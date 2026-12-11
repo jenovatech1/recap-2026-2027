@@ -144,7 +144,7 @@ function startPreview(fromStart = false) {
   state.lastTick = performance.now();
   playOverlay.hidden = true;
 
-  audioEngine.start(total, state.currentTime, false);
+  audioEngine.start(state.template.audioUrl, total, state.currentTime, false);
 
   const loop = (now) => {
     if (!state.isPlaying) return;
@@ -154,7 +154,7 @@ function startPreview(fromStart = false) {
 
     if (state.currentTime >= total) {
       state.currentTime = 0;
-      audioEngine.start(total, 0, false);
+      audioEngine.start(state.template.audioUrl, total, 0, false);
     }
 
     drawPreview();
@@ -257,7 +257,7 @@ async function runGenerate() {
 
   const videoStream = exportCanvas.captureStream(30);
   const tracks = [...videoStream.getVideoTracks()];
-  const audioStream = await audioEngine.start(totalDur, 0, true);
+  const audioStream = await audioEngine.start(state.template.audioUrl, totalDur, 0, true);
   if (audioStream) tracks.push(...audioStream.getAudioTracks());
 
   const recorder = new MediaRecorder(new MediaStream(tracks), {
@@ -330,12 +330,15 @@ btnMuteToggle.addEventListener('click', (e) => {
   audioEngine.setMuted(!audioEngine.muted);
   btnMuteToggle.textContent = audioEngine.muted ? '🔇' : '🔊';
   if (!audioEngine.muted && state.isPlaying) {
-    audioEngine.start(getTemplateDuration(state.template), state.currentTime, false);
+    audioEngine.start(state.template.audioUrl, getTemplateDuration(state.template), state.currentTime, false);
   }
 });
 
 btnUseTemplate.addEventListener('click', () => {
   stopPreview();
+  if (!audioEngine.customBuffer) {
+    audioLabel.textContent = state.template.audioTitle;
+  }
   updateUploadUI();
   showScreen(screenUpload);
 });

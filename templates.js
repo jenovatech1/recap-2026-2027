@@ -5,31 +5,41 @@ export const TEMPLATES = [
     id: 'final-cut-2027',
     name: '365 Final Cut',
     slots: 30,
-    totalDur: 24.0
+    totalDur: 24.0,
+    audioUrl: './assets/sound-final-cut.mp3',
+    audioTitle: 'And with that, 2026 comes to an end'
   },
   {
     id: 'polaroid-12',
     name: '12 Bulan Dump',
     slots: 12,
-    totalDur: 14.5
+    totalDur: 14.5,
+    audioUrl: './assets/sound-polaroid.mp3',
+    audioTitle: 'Nostalgic Lo-Fi Dump'
   },
   {
     id: 'flash-strobe-15',
     name: 'Strobe 2026',
     slots: 15,
-    totalDur: 13.5
+    totalDur: 13.5,
+    audioUrl: './assets/sound-strobe.mp3',
+    audioTitle: 'Strobe Beat Drop'
   },
   {
     id: 'film-strip-10',
     name: '35mm Film',
     slots: 10,
-    totalDur: 15.0
+    totalDur: 15.0,
+    audioUrl: './assets/sound-film.mp3',
+    audioTitle: 'Warm 35mm Ambient'
   },
   {
     id: 'editorial-8',
     name: 'Magazine',
     slots: 8,
-    totalDur: 14.0
+    totalDur: 14.0,
+    audioUrl: './assets/sound-magazine.mp3',
+    audioTitle: 'Editorial Pulse'
   }
 ];
 

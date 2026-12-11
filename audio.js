@@ -1,13 +1,11 @@
-// Audio Engine using the bundled viral 2026->2027 MP3 (assets/sound.mp3)
-// Supports custom MP3 override and clean muxing into MediaRecorder
+// Per-template Audio Engine + Custom MP3 override + MediaRecorder muxing
 
 export class AudioEngine {
   constructor() {
     this.ctx = null;
-    this.defaultBuffer = null;
+    this.cache = new Map();
     this.customBuffer = null;
     this.currentSource = null;
-    this.loadingPromise = null;
     this.muted = false;
   }
 
@@ -22,22 +20,20 @@ export class AudioEngine {
     return this.ctx;
   }
 
-  async loadDefaultTrack() {
-    if (this.defaultBuffer) return this.defaultBuffer;
-    if (this.loadingPromise) return this.loadingPromise;
-    this.loadingPromise = (async () => {
-      try {
-        const res = await fetch('./assets/sound.mp3');
-        if (!res.ok) return null;
-        const arr = await res.arrayBuffer();
-        const ctx = this.ensureContext();
-        this.defaultBuffer = await ctx.decodeAudioData(arr);
-        return this.defaultBuffer;
-      } catch (_) {
-        return null;
-      }
-    })();
-    return this.loadingPromise;
+  async loadTrack(url) {
+    if (!url) return null;
+    if (this.cache.has(url)) return this.cache.get(url);
+    try {
+      const res = await fetch(url);
+      if (!res.ok) return null;
+      const arr = await res.arrayBuffer();
+      const ctx = this.ensureContext();
+      const buf = await ctx.decodeAudioData(arr);
+      this.cache.set(url, buf);
+      return buf;
+    } catch (_) {
+      return null;
+    }
   }
 
   async loadCustomFile(file) {
@@ -61,12 +57,12 @@ export class AudioEngine {
     }
   }
 
-  async start(durationSec, startOffsetSec = 0, forRecording = false) {
+  async start(audioUrl, durationSec, startOffsetSec = 0, forRecording = false) {
     this.stop();
     if (!forRecording && this.muted) return null;
 
     const ctx = this.ensureContext();
-    const buffer = this.customBuffer || (await this.loadDefaultTrack());
+    const buffer = this.customBuffer || (await this.loadTrack(audioUrl));
     if (!buffer) return null;
 
     const src = ctx.createBufferSource();
