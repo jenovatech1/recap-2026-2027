@@ -1,116 +1,97 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Recap 2026 → 2027</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@0,700;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="styles.css" />
-</head>
-<body>
-  <div class="app">
-    <!-- SCREEN 1: PILIH TEMPLATE + PREVIEW -->
-    <section id="screenTemplate" class="screen active">
-      <header class="app-header">
-        <h1>Recap 2026</h1>
-        <span class="pill-free">Gratis</span>
-      </header>
-
-      <div id="templateList" class="template-pills" role="tablist"></div>
-
-      <div class="preview-stage">
-        <div class="phone-canvas-wrap" id="stageTapArea">
-          <canvas id="previewCanvas" width="720" height="1280"></canvas>
-          <div id="playOverlay" class="play-overlay" hidden>▶</div>
-          <button type="button" id="btnMuteToggle" class="mute-btn" title="Suara">🔊</button>
-          <div class="mini-progress"><div id="miniProgressFill" class="mini-progress-fill"></div></div>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <title>Recap 2026 → 2027</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;600;700&family=Playfair+Display:ital,wght@0,700;1,600&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header>
+      <strong
+        ><svg
+          aria-hidden="true"
+          width="28"
+          height="28"
+          viewBox="0 0 28 28"
+          stroke="#ffad85"
+          stroke-width="4"
+        >
+          <path d="M14 0v28M0 14h28M4 4l20 20M4 24L24 4" />
+        </svg>
+        Recap</strong
+      ><span>2026 &nbsp; → &nbsp; 2027</span>
+    </header>
+    <main>
+      <section class="stage" aria-label="Pratinjau">
+        <div class="phone">
+          <canvas width="720" height="1280" id="preview"></canvas>
+          <button id="play" aria-label="Putar pratinjau">▸</button>
+          <video id="result" hidden playsinline controls loop></video>
         </div>
-      </div>
-
-      <div class="bottom-bar">
-        <button type="button" id="btnUseTemplate" class="btn-main">
-          Pakai Template Ini
-        </button>
-      </div>
-    </section>
-
-    <!-- SCREEN 2: UPLOAD FOTO -->
-    <section id="screenUpload" class="screen">
-      <header class="step-topbar">
-        <button type="button" id="btnBackToTemplate" class="btn-back">← Kembali</button>
-        <div class="step-meta">
-          <span id="chosenTplName" class="step-title">365/365 Final Cut</span>
-          <span id="slotBadge" class="slot-badge">0 / 30 foto</span>
+        <button hidden id="closePreview">← Edit lagi</button>
+        <div id="transport">
+          <button id="sound" aria-label="Aktifkan suara">♫</button>
+          <input id="seek" aria-label="Posisi video" type="range" min="0" step=".01" value="0" />
+          <small id="time"></small>
         </div>
-      </header>
-
-      <div class="upload-body">
-        <input type="file" id="photoInput" accept="image/*" multiple hidden />
-        <button type="button" id="btnPickPhotos" class="upload-box">
-          <span class="upload-plus">+</span>
-          <span class="upload-label">Pilih Foto dari Galeri</span>
-          <span id="uploadSub" class="upload-sub">Pilih hingga 30 foto sekaligus</span>
-        </button>
-
-        <div id="photoGrid" class="photo-grid"></div>
-
-        <details class="extra-options">
-          <summary>Opsi tambahan (teks / lagu)</summary>
-          <div class="extra-fields">
-            <label>
-              <span>Nama / Subjudul</span>
-              <input type="text" id="subText" value="My 2026 Story" maxlength="30" />
-            </label>
-            <label>
-              <span>Teks Outro</span>
-              <input type="text" id="outroText" value="Welcome 2027" maxlength="28" />
-            </label>
-            <div class="custom-audio-row">
-              <input type="file" id="audioInput" accept="audio/*" hidden />
-              <button type="button" id="btnPickAudio" class="btn-subtle">🎵 Ganti Lagu</button>
-              <span id="audioLabel" class="audio-label">Sound 2026 Viral</span>
-            </div>
-          </div>
+      </section>
+      <section id="editor">
+        <h1>Ceritakan <em>2026</em>-mu.</h1>
+        <h2><b>01</b> Pilih template <small id="duration"></small></h2>
+        <div class="rail">
+          <div id="templates"></div>
+          <button id="next" aria-label="Template berikutnya">›</button>
+        </div>
+        <div id="pace">
+          <span>Kecepatan</span
+          ><select id="speed" aria-label="Kecepatan">
+            <option value="1.6">Santai</option>
+            <option value="1" selected>Normal</option>
+            <option value=".65">Cepat</option>
+          </select>
+        </div>
+        <h2><b>02</b> Foto &amp; video <small id="count"></small></h2>
+        <input hidden id="files" type="file" multiple accept="image/*,video/*" />
+        <button id="add">＋ &nbsp; Tambah foto atau video</button>
+        <p id="hint"></p>
+        <div id="grid"></div>
+        <h2><b>03</b> Musik</h2>
+        <div class="row">
+          <button id="listen" aria-label="Dengarkan musik">▸</button>
+          <select id="music" aria-label="Pilih musik"></select>
+          <input hidden id="song" type="file" accept="audio/*" />
+          <button id="upload">↑ Lagu sendiri</button>
+        </div>
+        <details id="words">
+          <summary>Teks pembuka &amp; penutup</summary>
+          <label id="introLabel"
+            >Pembuka<input id="intro" maxlength="32" placeholder="My 2026 Story"
+          /></label>
+          <label>Penutup<input id="outro" maxlength="32" placeholder="Welcome 2027" /></label>
         </details>
-      </div>
-
-      <div class="bottom-bar">
-        <button type="button" id="btnStartGenerate" class="btn-main" disabled>
-          Generate Video
-        </button>
-      </div>
-    </section>
-
-    <!-- SCREEN 3: GENERATE & DOWNLOAD -->
-    <section id="screenResult" class="screen">
-      <header class="step-topbar">
-        <button type="button" id="btnBackToUpload" class="btn-back">← Edit Foto</button>
-        <span class="step-title" id="resultTitle">Membuat Video...</span>
-      </header>
-
-      <div class="result-body">
-        <div class="phone-canvas-wrap result-wrap">
-          <canvas id="exportCanvas" width="720" height="1280"></canvas>
-          <video id="resultVideo" playsinline controls loop hidden></video>
+        <p id="notice" role="status"></p>
+        <div class="actions">
+          <button id="watch">Pratinjau</button
+          ><button class="primary" id="pick">＋ Foto &amp; video</button
+          ><button class="primary" id="make" disabled>Buat video &nbsp; →</button>
         </div>
-
-        <div id="renderStatus" class="render-status">
-          <div class="progress-track">
-            <div id="renderProgressFill" class="progress-fill"></div>
-          </div>
-          <p id="renderStatusText">Menyiapkan render... 0%</p>
-        </div>
-      </div>
-
-      <div class="bottom-bar result-actions" id="resultActions" hidden>
-        <a id="btnDownload" class="btn-main" download="recap-2026-2027.mp4">⬇ Download Video</a>
-        <button type="button" id="btnCreateAgain" class="btn-secondary-full">Ganti Template</button>
-      </div>
-    </section>
-  </div>
-
-  <script type="module" src="app.js"></script>
-</body>
+        <p class="privacy">Diproses di perangkatmu · Tanpa watermark</p>
+      </section>
+      <section id="output" hidden>
+        <h1 id="status"></h1>
+        <p id="info"></p>
+        <progress id="progress" max="1"></progress>
+        <a id="download" class="primary" hidden>Unduh video</a>
+        <button id="share" hidden>Bagikan / Simpan</button><button id="back">Batalkan</button>
+      </section>
+    </main>
+    <script type="module" src="app.js"></script>
+  </body>
 </html>

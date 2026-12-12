@@ -1,6 +1,8 @@
 // Viral 2026 -> 2027 Video Templates
 
 export const TEMPLATES = [
+  { id:'scroll',name:'Infinite Scroll',dynamic:true,audioUrl:'sunset' },
+  { id:'wall',name:'Photo Wall',dynamic:true,audioUrl:'midnight' },
   {
     id: 'final-cut-2027',
     name: '365 Final Cut',
@@ -45,9 +47,6 @@ export const TEMPLATES = [
 
 const MONTHS = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
 
-export function getTemplateDuration(tpl) {
-  return tpl.totalDur;
-}
 
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
@@ -63,8 +62,9 @@ function easeInOutCubic(t) {
 }
 
 function drawCoverImage(ctx, img, w, h, scale = 1, offsetX = 0, offsetY = 0) {
-  const iw = img.naturalWidth || img.width;
-  const ih = img.naturalHeight || img.height;
+  img.onFrame?.();
+  const iw = img.videoWidth || img.naturalWidth || img.width;
+  const ih = img.videoHeight || img.naturalHeight || img.height;
   const baseScale = Math.max(w / iw, h / ih) * scale;
   const dw = iw * baseScale;
   const dh = ih * baseScale;
@@ -76,8 +76,9 @@ function drawCoverInRect(ctx, img, rx, ry, rw, rh, scale = 1, ox = 0, oy = 0) {
   ctx.beginPath();
   ctx.rect(rx, ry, rw, rh);
   ctx.clip();
-  const iw = img.naturalWidth || img.width;
-  const ih = img.naturalHeight || img.height;
+  img.onFrame?.();
+  const iw = img.videoWidth || img.naturalWidth || img.width;
+  const ih = img.videoHeight || img.naturalHeight || img.height;
   const sc = Math.max(rw / iw, rh / ih) * scale;
   const dw = iw * sc;
   const dh = ih * sc;
@@ -103,7 +104,7 @@ function drawText(ctx, text, x, y, font, color = '#fff', align = 'center', shado
     ctx.shadowBlur = 18;
   }
   ctx.fillStyle = color;
-  ctx.fillText(text, x, y);
+  ctx.fillText(text, x, y, ctx.canvas.width * 0.92);
   ctx.restore();
 }
 
@@ -541,11 +542,67 @@ export function renderFrame(ctx, w, h, t, tpl, photos, opts) {
   ctx.fillStyle = '#07070b';
   ctx.fillRect(0, 0, w, h);
 
-  if (tpl.id === 'final-cut-2027') renderFinalCut(ctx, w, h, t, tpl, photos, opts);
+  if (tpl.dynamic) renderRoll(ctx, w, h, t, tpl, photos, opts);
+  else if (tpl.id === 'final-cut-2027') renderFinalCut(ctx, w, h, t, tpl, photos, opts);
   else if (tpl.id === 'polaroid-12') renderPolaroidDump(ctx, w, h, t, tpl, photos, opts);
   else if (tpl.id === 'flash-strobe-15') renderKineticStrobe(ctx, w, h, t, tpl, photos, opts);
   else if (tpl.id === 'film-strip-10') renderFilmStrip(ctx, w, h, t, tpl, photos, opts);
   else if (tpl.id === 'editorial-8') renderEditorial(ctx, w, h, t, tpl, photos, opts);
 
   ctx.restore();
+}
+
+// Two seconds for each title, with a half-slot hold at both ends.
+export function timeline(template, count, seconds) {
+  if (!template.dynamic) return template;
+  const slots = Math.max(1, count);
+  return { ...template, slots, seconds, totalDur: 4 + slots * seconds };
+}
+
+function renderRoll(ctx,w,h,t,tpl,photos,opts){
+  ctx.scale(w/720,h/1280);
+  ctx.fillStyle='#201916';
+  ctx.fillRect(0,0,720,1280);
+  if (!photos.length) return;
+  const n=photos.length;
+  const position=clamp((t-2)/tpl.seconds-.5,0,n-1);
+  const wall=tpl.id==='wall' && n>1;
+  const cols=wall?(n<7?2:3):1;
+  for(let col=0;col<cols;col++){
+    const rows=Math.ceil((n-col)/cols);
+    // Extend the grid past the edges, even with just two clips.
+    const center=wall?((rows-1)*position/(n-1) + .28*(position/(n-1)-.5)):position;
+    const step=wall?(cols===2?490:350):824;
+    const dir=col%2?-1:1;
+    const start=wall?Math.floor(center)-3:Math.max(0,Math.floor(center)-1);
+    const end=wall?Math.ceil(center)+4:Math.min(rows,Math.ceil(center)+2);
+    for(let row=start;row<end;row++){
+      const i=((row*cols+col)%n+n)%n;
+      const y=640+(row-center)*step*dir+(wall?(col%2?78:-48):0);
+      if(y < -step/2 || y > 1280+step/2) continue;
+      ctx.save();
+      ctx.translate((col+.5)*720/cols,y);
+      if(wall){
+        const width=720/cols-12;
+        drawCoverInRect(ctx,photos[i],-width/2,6-step/2,width,step-12);
+      }else{
+        ctx.rotate(i%2?.045:-.045);
+        ctx.fillStyle='#fff6e6';
+        ctx.fillRect(-306,-380,612,760);
+        drawCoverInRect(ctx,photos[i],-290,-364,580,666);
+        drawText(ctx,'2026   /   '+String(i+1).padStart(2,'0'),-270,342,'bold 22px monospace','#30281f','left');
+        drawText(ctx,'✳︎',264,343,'34px serif','#de6739');
+      }
+      ctx.restore();
+    }
+  }
+  const remaining=tpl.totalDur-t;
+  const alpha=clamp((2-Math.min(t,remaining))/.55,0,1);
+  if(alpha){
+    ctx.globalAlpha=alpha;
+    ctx.fillStyle='#10090788';
+    ctx.fillRect(0,0,720,1280);
+    drawText(ctx,t<2?'2 0 2 6   /   R E C A P':'2 0 2 7   /   ✳︎',360,561,'600 24px Inter, sans-serif','#ffcfaa');
+    drawText(ctx,t<2?opts.subText:opts.outroText,360,653,'italic 600 88px "Playfair Display", Georgia, serif','#fff6e6','center',true);
+  }
 }
